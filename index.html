@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCrop AI - UAE Intelligent Farming System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --sand:#F2EDE3;--sand-dark:#E5DDD0;--ochre:#C8933A;--ochre-light:#F0C778;--ochre-dark:#8A6020;
+  --green:#3A7D44;--green-light:#A8D5B0;--green-pale:#EBF5ED;--teal:#2A7F7F;--teal-light:#9FD3D3;--teal-pale:#E3F4F4;
+  --red:#C0392B;--red-light:#F5B7B1;--red-pale:#FDECEA;--blue:#1B5E8C;--blue-light:#A8CBE8;--blue-pale:#E8F3FB;
+  --ink:#1C1A16;--ink-mid:#4A4640;--ink-soft:#8A8278;--bg:#FAFAF7;--card:#fff;--border:rgba(28,26,22,.10);
+  --border-strong:rgba(28,26,22,.18);--sidebar-w:246px;--header-h:64px;--radius:14px;--shadow:0 18px 44px rgba(39,34,25,.08)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{height:var(--header-h);background:var(--ink);display:flex;align-items:center;gap:16px;position:fixed;inset:0 0 auto;z-index:100;padding:0 28px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--green),var(--ochre));display:grid;place-items:center;font-size:18px}.logo-text{font-family:'Syne';font-weight:800;font-size:18px;letter-spacing:-.3px}.logo-text span{color:var(--ochre-light)}
+.header-tag{font-size:11px;font-weight:700;background:rgba(200,147,58,.18);color:var(--ochre-light);padding:4px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}.header-right{margin-left:auto;display:flex;align-items:center;gap:12px}.live-badge{display:flex;align-items:center;gap:7px;color:var(--green-light);font-weight:600;font-size:12px}.live-dot{width:8px;height:8px;border-radius:50%;background:#5AB86C;animation:pulse 2s infinite}.header-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.8);border-radius:8px;padding:8px 13px;font-size:13px;transition:.18s}.header-btn:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--ochre),var(--green));display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.app-layout{display:flex;padding-top:var(--header-h);min-height:100vh}.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--border);position:fixed;top:var(--header-h);bottom:0;left:0;overflow:auto;padding:20px 0;z-index:50}.farm-selector{padding:0 16px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}.farm-label,.nav-section-title{font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-soft)}.farm-label{margin-bottom:6px}.farm-select,.field{width:100%;background:var(--sand);border:1px solid var(--border);border-radius:9px;padding:9px 10px;color:var(--ink);outline:none}.nav-section-title{padding:12px 18px 5px}.nav-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:11px 18px;color:var(--ink-mid);font-weight:600;font-size:14px;text-align:left;position:relative;transition:.16s}.nav-item:hover{background:var(--sand)}.nav-item.active{background:var(--green-pale);color:var(--green)}.nav-item.active:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--green);border-radius:0 4px 4px 0}.nav-icon{width:22px;text-align:center}
+main{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));padding:28px}.view{display:none;animation:fadeIn .24s ease}.view.active{display:block}.page-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--ochre-dark);font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase}.page-title{font-family:'Syne';font-size:34px;letter-spacing:-1px;margin:4px 0 7px}.page-sub{color:var(--ink-soft);max-width:820px;line-height:1.55}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--border-strong);background:#fff;color:var(--ink-mid);border-radius:9px;padding:9px 14px;font-weight:700;font-size:13px;transition:.18s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(28,26,22,.08)}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}.btn.ochre{background:var(--ochre);border-color:var(--ochre);color:#fff}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:transparent}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.grid{display:grid;gap:16px}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.card-title{font-family:'Syne';font-size:18px;font-weight:800}.card-action{border:0;background:transparent;color:var(--green);font-weight:800;font-size:13px}.metric{display:flex;align-items:flex-start;gap:13px}.metric-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px}.metric-icon.green{background:var(--green-pale);color:var(--green)}.metric-icon.teal{background:var(--teal-pale);color:var(--teal)}.metric-icon.ochre{background:rgba(200,147,58,.15);color:var(--ochre-dark)}.metric-icon.red{background:var(--red-pale);color:var(--red)}.metric-label{color:var(--ink-soft);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}.metric-value{font-family:'DM Mono';font-size:27px;margin-top:4px}.metric-note{font-size:12px;color:var(--ink-soft);margin-top:5px}.status-pill,.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 9px;font-size:12px;font-weight:800}.pill-good{background:var(--green-pale);color:var(--green)}.pill-warn{background:rgba(200,147,58,.15);color:var(--ochre-dark)}.pill-risk{background:var(--red-pale);color:var(--red)}.pill-info{background:var(--blue-pale);color:var(--blue)}.chart-box{height:260px;position:relative}.chart-fallback{height:100%;display:grid;place-items:center;color:var(--ink-soft);text-align:center;background:var(--sand);border-radius:10px;padding:18px}
+.ai-insight{background:linear-gradient(135deg,#1C1A16,#2D3926);color:#fff;border:0;position:relative;overflow:hidden}.ai-insight:before{content:"";position:absolute;right:-90px;top:-90px;width:220px;height:220px;border-radius:50%;background:rgba(240,199,120,.16)}.ai-insight>*{position:relative}.ai-insight .card-title{color:#fff}.ai-text{color:rgba(255,255,255,.8);line-height:1.6;margin:10px 0}.recommendation{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px;margin-top:12px}.split{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.alert-list,.zone-list,.schedule-list{display:grid;gap:10px}.alert-item{display:flex;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff}.alert-mark{width:8px;border-radius:99px;background:var(--ochre)}.alert-mark.red{background:var(--red)}.alert-mark.green{background:var(--green)}.alert-title{font-weight:800}.alert-meta{font-size:12px;color:var(--ink-soft);margin-top:3px}.progress{height:8px;background:var(--sand-dark);border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--green);border-radius:99px;transition:width .35s}.bar.teal{background:var(--teal)}.bar.ochre{background:var(--ochre)}.bar.red{background:var(--red)}
+.zone-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px;border:1px solid var(--border);border-radius:12px;background:#fff}.zone-name{font-weight:800}.zone-meta{font-size:12px;color:var(--ink-soft);margin-top:3px}.zone-toggle,.toggle{border:1px solid var(--border-strong);border-radius:99px;padding:7px 13px;background:var(--sand);font-weight:800;color:var(--ink-soft);min-width:62px}.zone-toggle.on,.toggle.on{background:var(--green);border-color:var(--green);color:#fff}.slider-row{display:grid;gap:8px;margin-bottom:13px}.slider-top{display:flex;justify-content:space-between;font-size:13px;font-weight:800}.range{accent-color:var(--green);width:100%}.table{width:100%;border-collapse:separate;border-spacing:0 8px}.table th{text-align:left;color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:0 10px}.table td{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:11px 10px;font-size:13px}.table td:first-child{border-left:1px solid var(--border);border-radius:10px 0 0 10px;font-weight:800}.table td:last-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-group{display:grid;gap:7px}.form-group label{font-size:12px;font-weight:800;color:var(--ink-mid)}.textarea{min-height:110px;resize:vertical}.upload-box{border:1.5px dashed var(--border-strong);border-radius:14px;background:var(--sand);min-height:235px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--ink-soft);transition:.18s}.upload-box:hover{border-color:var(--green);background:var(--green-pale)}.preview{width:100%;max-height:270px;object-fit:cover;border-radius:12px;display:none}.scan-loader{display:none;text-align:center;padding:24px}.spinner{width:44px;height:44px;border:4px solid var(--sand-dark);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:auto}.result-card{border:1px solid var(--border);background:#fff;border-radius:12px;padding:14px}.risk-score{font-family:'DM Mono';font-size:44px;color:var(--red);line-height:1}.chat-shell{height:650px;display:grid;grid-template-rows:1fr auto;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.chat-messages{padding:18px;overflow:auto;background:linear-gradient(180deg,#fff,var(--sand))}.chat-msg{display:flex;gap:11px;margin-bottom:14px}.chat-msg.user{flex-direction:row-reverse}.msg-avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto}.msg-avatar.ai{background:var(--green);color:#fff}.msg-avatar.user{background:var(--ochre);color:#fff}.msg-bubble{max-width:760px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);line-height:1.55;white-space:pre-wrap}.chat-msg.user .msg-bubble{background:var(--green);color:#fff;border-color:var(--green)}.msg-time{font-size:11px;color:var(--ink-soft);margin-top:4px}.chat-input-area{border-top:1px solid var(--border);padding:13px;background:#fff}.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.suggestion-chip{border:1px solid var(--border);background:var(--sand);border-radius:99px;padding:7px 10px;font-size:12px;font-weight:800;color:var(--ink-mid)}.chat-compose{display:flex;gap:10px}.chat-input{flex:1;border:1px solid var(--border);border-radius:11px;padding:11px;min-height:48px;resize:none;outline:none}.chat-send{width:50px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:900}.typing-dot{width:7px;height:7px;background:var(--ink-soft);border-radius:50%;display:inline-block;margin:0 2px;animation:bounce 1s infinite}.typing-dot:nth-child(2){animation-delay:.15s}.typing-dot:nth-child(3){animation-delay:.3s}
+.forecast-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.forecast-day{border:1px solid var(--border);background:#fff;border-radius:12px;padding:12px;text-align:center}.forecast-day strong{display:block;font-family:'DM Mono';font-size:20px;margin:7px 0}.guide-step{display:flex;gap:13px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#fff}.step-num{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;flex:0 0 auto}.workflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.workflow span{background:var(--teal-pale);color:var(--teal);border:1px solid rgba(42,127,127,.18);border-radius:10px;padding:10px 12px;font-weight:800}.workflow b{color:var(--ochre-dark)}.checklist{display:grid;gap:9px}.checklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px}.toast-container{position:fixed;right:18px;bottom:18px;z-index:200;display:grid;gap:10px;width:min(410px,calc(100vw - 36px))}.toast{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--border);box-shadow:0 16px 40px rgba(28,26,22,.16);border-left:4px solid var(--green);border-radius:12px;padding:12px;animation:toastIn .22s ease}.toast.warning{border-left-color:var(--ochre)}.toast.danger{border-left-color:var(--red)}.toast.info{border-left-color:var(--blue)}.empty{padding:24px;border:1px dashed var(--border-strong);border-radius:12px;text-align:center;color:var(--ink-soft);background:var(--sand)}
+@keyframes pulse{50%{opacity:.55;transform:scale(.86)}}@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bounce{50%{transform:translateY(-4px)}}@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:1100px){.grid.cols-4,.grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.forecast-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:820px){header{padding:0 14px}.header-tag,.live-badge{display:none}.sidebar{position:fixed;transform:translateX(-100%);transition:.25s}.sidebar.open{transform:none}main{margin-left:0;width:100%;padding:18px}.page-head{flex-direction:column}.grid.cols-2,.grid.cols-3,.grid.cols-4,.form-grid{grid-template-columns:1fr}.mobile-menu{display:inline-flex!important}.logo-text{font-size:16px}}.mobile-menu{display:none}
+</style>
+</head>
+<body>
+<header>
+  <button class="header-btn mobile-menu" onclick="toggleSidebar()">Menu</button>
+  <a class="logo" href="#" onclick="navigate('dashboard')"><span class="logo-icon">SC</span><span class="logo-text">SmartCrop <span>AI</span></span></a>
+  <span class="header-tag">Autonomous AI Farming Brain for UAE Agriculture</span>
+  <div class="header-right">
+    <span class="live-badge"><span class="live-dot"></span><span id="modeBadge">Demo Mode Active</span></span>
+    <button class="header-btn" onclick="syncSensors()">Sync</button>
+    <button class="header-btn" onclick="navigate('alerts')"><span id="alertBtnCount">3</span> Alerts</button>
+    <div class="avatar">UAE</div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="farm-selector">
+      <div class="farm-label">Active Farm</div>
+      <select id="farmSelect" class="farm-select" onchange="selectFarm(this.value)">
+        <option>Dubai Desert Farm</option>
+        <option>Al Ain Agricultural Plot</option>
+        <option>Abu Dhabi Hydroponics</option>
+        <option>Sharjah Greenhouse Hub</option>
+      </select>
+    </div>
+    <div class="nav-section-title">Command Center</div>
+    <button class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')"><span class="nav-icon">▣</span>Dashboard</button>
+    <button class="nav-item" id="nav-crops" onclick="navigate('crops')"><span class="nav-icon">◉</span>Crop Monitor</button>
+    <button class="nav-item" id="nav-alerts" onclick="navigate('alerts')"><span class="nav-icon">!</span>Alerts</button>
+    <div class="nav-section-title">AI Automation</div>
+    <button class="nav-item" id="nav-irrigation" onclick="navigate('irrigation')"><span class="nav-icon">≈</span>Smart Irrigation</button>
+    <button class="nav-item" id="nav-disease" onclick="navigate('disease')"><span class="nav-icon">◎</span>Disease Detection</button>
+    <button class="nav-item" id="nav-yield" onclick="navigate('yield')"><span class="nav-icon">↑</span>Yield Forecast</button>
+    <button class="nav-item" id="nav-ai" onclick="navigate('ai')"><span class="nav-icon">AI</span>AI Assistant</button>
+    <button class="nav-item" id="nav-weather" onclick="navigate('weather')"><span class="nav-icon">☼</span>Weather Intel</button>
+    <div class="nav-section-title">Demo</div>
+    <button class="nav-item" id="nav-guide" onclick="navigate('guide')"><span class="nav-icon">?</span>Demo Guide</button>
+    <button class="nav-item" id="nav-settings" onclick="navigate('settings')"><span class="nav-icon">⚙</span>Settings</button>
+  </nav>
+
+  <main>
+    <section id="view-dashboard" class="view active">
+      <div class="page-head">
+        <div><div class="eyebrow">Autonomous AI Farming Brain</div><h1 class="page-title">UAE farm intelligence dashboard</h1><p class="page-sub">Predict problems before they happen, reduce water waste, detect disease early, and optimize irrigation automatically for UAE heat and desert farming conditions.</p></div>
+        <div class="actions"><button class="btn" onclick="refreshWeather()">Refresh Weather</button><button class="btn primary" onclick="runAiInsights()">Run AI Insight</button></div>
+      </div>
+      <div class="grid cols-4" id="metricGrid"></div>
+      <div class="split" style="margin-top:16px">
+        <div class="card ai-insight">
+          <div class="card-head"><h2 class="card-title">AI Insight</h2><span class="status-pill pill-good" id="aiConfidence">91% confidence</span></div>
+          <p class="ai-text" id="aiInsightText">SmartCrop AI is analyzing UAE weather, IoT sensors, crop stress patterns, and water flow to recommend the next best action.</p>
+          <div class="recommendation"><strong id="dashRecommendationTitle">Weather-based irrigation recommendation</strong><p class="ai-text" id="dashRecommendation">Run AI Insight to generate a live recommendation.</p><div class="actions"><button class="btn ochre" onclick="applyRecommendation()">Apply Recommendation</button><button class="btn" onclick="navigate('ai')">Ask AI More</button></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Live UAE Weather</h2><span class="status-pill pill-info" id="weatherSource">Demo weather data</span></div>
+          <div class="grid cols-2" id="weatherMini"></div>
+        </div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><h2 class="card-title">Yield Trend</h2><button class="card-action" onclick="navigate('yield')">View Forecast</button></div><div class="chart-box"><canvas id="yieldChart"></canvas></div></div>
+        <div class="card"><div class="card-head"><h2 class="card-title">Water Usage vs Target</h2><button class="card-action" onclick="navigate('irrigation')">Manage</button></div><div class="chart-box"><canvas id="waterChart"></canvas></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><h2 class="card-title">Sensor Readings</h2><button class="card-action" onclick="syncSensors()">Sync</button></div><div id="sensorGrid" class="grid cols-3"></div></div>
+        <div class="card"><div class="card-head"><h2 class="card-title">Active Alerts</h2><button class="card-action" onclick="navigate('alerts')">View All</button></div><div id="dashboardAlerts" class="alert-list"></div></div>
+      </div>
+    </section>
+
+    <section id="view-crops" class="view">
+      <div class="page-head"><div><div class="eyebrow">Crop Monitoring</div><h1 class="page-title">UAE crop zones</h1><p class="page-sub">Track dates, tomatoes, cucumbers, lettuce, herbs, and bell peppers with AI health scoring and harvest readiness.</p></div><button class="btn primary" onclick="addCropDemo()">Add Crop</button></div>
+      <div class="grid cols-3" id="cropCards"></div>
+    </section>
+
+    <section id="view-alerts" class="view">
+      <div class="page-head"><div><div class="eyebrow">Risk Intelligence</div><h1 class="page-title">Alerts and recommendations</h1><p class="page-sub">Weather, disease, salinity, sensor, and irrigation risks prioritized for daily farm action.</p></div><button class="btn" onclick="markAlertsRead()">Mark all read</button></div>
+      <div class="grid cols-2"><div class="card"><h2 class="card-title" style="margin-bottom:14px">Live Alerts</h2><div id="alertsList" class="alert-list"></div></div><div class="card"><h2 class="card-title" style="margin-bottom:14px">Disease Risk Over Time</h2><div class="chart-box"><canvas id="riskChart"></canvas></div></div></div>
+    </section>
+
+    <section id="view-irrigation" class="view">
+      <div class="page-head"><div><div class="eyebrow">Smart Irrigation</div><h1 class="page-title">Autonomous water optimization</h1><p class="page-sub">Zone toggles, manual override, and AI scheduling based on UAE weather, crop type, soil moisture, salinity, and heat stress.</p></div><div class="actions"><button class="btn" onclick="manualOverride()">Manual Override</button><button class="btn teal" onclick="optimizeIrrigation()">AI Optimize</button></div></div>
+      <div class="grid cols-4" id="irrigationMetrics"></div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><h2 class="card-title">Irrigation Zones</h2><span class="status-pill pill-good" id="activeZoneCount"></span></div><div id="zoneList" class="zone-list"></div></div>
+        <div class="card"><div class="card-head"><h2 class="card-title">AI Parameters</h2><button class="card-action" onclick="saveParameters()">Apply AI Parameters</button></div>
+          <div class="slider-row"><div class="slider-top"><span>Target Soil Moisture</span><span id="moistLabel">70%</span></div><input class="range" id="moistureTarget" type="range" min="45" max="90" value="70" oninput="updateSliderLabels()"></div>
+          <div class="slider-row"><div class="slider-top"><span>Heat Buffer</span><span id="bufLabel">18%</span></div><input class="range" id="heatBuffer" type="range" min="0" max="35" value="18" oninput="updateSliderLabels()"></div>
+          <div class="slider-row"><div class="slider-top"><span>Night Irrigation Preference</span><span id="nightLabel">65%</span></div><input class="range" id="nightPref" type="range" min="20" max="95" value="65" oninput="updateSliderLabels()"></div>
+          <div class="result-card" id="irrigationRecommendation">AI Optimize will compare the current schedule against UAE weather stress and produce a before/after plan.</div>
+        </div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><h2 class="card-title">Zone Schedule</h2><button class="card-action" onclick="applyRecommendation()">Apply Recommendation</button></div><table class="table" id="scheduleTable"></table></div>
+        <div class="card"><div class="card-head"><h2 class="card-title">Irrigation Efficiency</h2></div><div class="chart-box"><canvas id="irrigChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <section id="view-disease" class="view">
+      <div class="page-head"><div><div class="eyebrow">AI Vision Demo</div><h1 class="page-title">Disease detection simulation</h1><p class="page-sub">Upload a plant image to run a realistic no-code AI scan with severity, probability, treatment advice, and yield impact.</p></div><button class="btn" onclick="clearDiseaseScan()">Clear Scan</button></div>
+      <div class="grid cols-2">
+        <div class="card">
+          <label class="upload-box" for="plantImage"><div id="uploadText"><strong>Upload plant image</strong><br><span>JPG, PNG, or WebP. SmartCrop AI will simulate an image scan.</span></div><img id="imagePreview" class="preview" alt="Uploaded plant preview"></label>
+          <input id="plantImage" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+          <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="startDiseaseScan()">Scan Image</button><button class="btn" onclick="loadSampleDisease()">Use Sample Result</button></div>
+          <div class="scan-loader" id="scanLoader"><div class="spinner"></div><p style="margin-top:12px;color:var(--ink-soft);font-weight:800">Scanning crop image, matching disease patterns, and estimating yield impact...</p></div>
+        </div>
+        <div class="card"><div class="card-head"><h2 class="card-title">AI Result</h2><span class="status-pill pill-info" id="scanStatus">Awaiting image</span></div><div id="diseaseResult" class="empty">No disease scan yet.</div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="card-head"><h2 class="card-title">Scan History</h2><button class="card-action" onclick="clearScanHistory()">Clear History</button></div><div id="scanHistory" class="alert-list"></div></div>
+    </section>
+
+    <section id="view-yield" class="view">
+      <div class="page-head"><div><div class="eyebrow">AI Yield Forecast</div><h1 class="page-title">Harvest and yield intelligence</h1><p class="page-sub">Simulated ML logic forecasts harvest readiness, water saving estimate, disease risk, heat stress, and expected production.</p></div><button class="btn primary" onclick="runYieldForecast()">Recalculate Forecast</button></div>
+      <div class="grid cols-4" id="predictionGrid"></div>
+      <div class="grid cols-2" style="margin-top:16px"><div class="card"><div class="card-head"><h2 class="card-title">Yield Forecast</h2></div><div class="chart-box"><canvas id="yieldForecastChart"></canvas></div></div><div class="card"><div class="card-head"><h2 class="card-title">Weather Forecast Impact</h2></div><div class="chart-box"><canvas id="forecastImpactChart"></canvas></div></div></div>
+    </section>
+
+    <section id="view-ai" class="view">
+      <div class="page-head"><div><div class="eyebrow">AI Assistant</div><h1 class="page-title">SmartCrop farm copilot</h1><p class="page-sub">Ask about irrigation, disease detection, weather risk, UAE farming, hydroponics, crop yield, IoT sensors, water saving, and heatwave preparation.</p></div><button class="btn" onclick="clearChat()">Clear Chat</button></div>
+      <div class="chat-shell">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+          <div class="suggestions">
+            <button class="suggestion-chip" onclick="sendSuggestion('What should I do about a 44C heatwave tomorrow?')">Heatwave advice</button>
+            <button class="suggestion-chip" onclick="sendSuggestion('Optimize my irrigation schedule for this week')">Optimize irrigation</button>
+            <button class="suggestion-chip" onclick="sendSuggestion('How do I install IoT sensors in each zone?')">IoT setup</button>
+            <button class="suggestion-chip" onclick="sendSuggestion('How can I save more water in UAE farming?')">Water saving</button>
+            <button class="suggestion-chip" onclick="sendSuggestion('What does leaf spot treatment look like?')">Disease treatment</button>
+          </div>
+          <div class="chat-compose"><textarea id="chatInput" class="chat-input" placeholder="Ask SmartCrop AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea><button class="chat-send" onclick="sendMessage()">Send</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-weather" class="view">
+      <div class="page-head"><div><div class="eyebrow">Weather Intelligence</div><h1 class="page-title">UAE farm weather prediction</h1><p class="page-sub">OpenWeatherMap-ready current weather and 5-day forecast with demo fallback, heatwave logic, evaporation risk, and irrigation guidance.</p></div><div class="actions"><button class="btn" onclick="refreshWeather()">Refresh</button><button class="btn primary" onclick="navigate('settings')">Add API Key</button></div></div>
+      <div class="grid cols-4" id="weatherCards"></div>
+      <div class="card" style="margin-top:16px"><div class="card-head"><h2 class="card-title">5-Day Forecast</h2><span id="forecastLabel" class="status-pill pill-info">Demo forecast</span></div><div class="forecast-grid" id="forecastGrid"></div></div>
+      <div class="grid cols-2" style="margin-top:16px"><div class="card"><div class="card-head"><h2 class="card-title">48-Hour Temperature Forecast</h2></div><div class="chart-box"><canvas id="tempChart"></canvas></div></div><div class="card"><div class="card-head"><h2 class="card-title">Daily ET0 / Water Demand</h2></div><div class="chart-box"><canvas id="etChart"></canvas></div></div></div>
+    </section>
+
+    <section id="view-guide" class="view">
+      <div class="page-head"><div><div class="eyebrow">How to Use Demo</div><h1 class="page-title">Judge-ready walkthrough</h1><p class="page-sub">SmartCrop AI works as a complete local prototype: real weather API when connected, strong demo mode when no API key exists, and simulated AI logic for predictions, disease detection, and assistant responses.</p></div><button class="btn primary" onclick="startDemoFlow()">Start Demo Flow</button></div>
+      <div class="grid cols-2">
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">Step-by-step demo flow</h2><div class="grid" id="demoSteps"></div></div>
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">How SmartCrop AI works</h2><p class="page-sub">Weather data powers heat, humidity, wind, and forecast stress scoring. Smart irrigation combines that with soil moisture, crop type, salinity, and zone status. Disease detection is a simulated AI vision flow for no-code challenge demos. Farmers use the dashboard daily to monitor weather, sensors, alerts, and apply recommendations.</p><div class="workflow"><span>Sensor</span><b>→</b><span>Gateway</span><b>→</b><span>Cloud API</span><b>→</b><span>SmartCrop AI Dashboard</span><b>→</b><span>AI Recommendation</span><b>→</b><span>Irrigation Action</span></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">IoT Setup</h2><p class="page-sub">Install soil moisture sensors, temperature/humidity sensors, water flow meters, EC/salinity probes, and camera modules in each crop zone. Connect to a gateway over Wi-Fi or LoRaWAN, then sync data to SmartCrop AI for automated farm decisions.</p><div class="checklist" id="iotChecklist"></div></div>
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">What judges should click</h2><div class="alert-list"><div class="alert-item"><div class="alert-mark green"></div><div><div class="alert-title">1. Dashboard → Run AI Insight</div><div class="alert-meta">Shows live weather + AI recommendations.</div></div></div><div class="alert-item"><div class="alert-mark"></div><div><div class="alert-title">2. Irrigation → AI Optimize → Apply</div><div class="alert-meta">Updates water saved, schedule, and charts.</div></div></div><div class="alert-item"><div class="alert-mark red"></div><div><div class="alert-title">3. Disease Detection → Upload or sample scan</div><div class="alert-meta">Shows scanning animation and treatment plan.</div></div></div><div class="alert-item"><div class="alert-mark green"></div><div><div class="alert-title">4. AI Assistant → Ask about heatwave</div><div class="alert-meta">Demonstrates the farm copilot.</div></div></div></div></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="page-head"><div><div class="eyebrow">Configuration</div><h1 class="page-title">Settings</h1><p class="page-sub">Connect OpenWeatherMap, preserve demo mode, tune sensor refresh, and manage AI irrigation automation.</p></div><button class="btn primary" onclick="saveSettings()">Save Changes</button></div>
+      <div class="grid cols-2">
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">API and Demo Mode</h2><div class="form-grid"><div class="form-group"><label>Weather API Key</label><input id="weatherKeyInput" class="field" placeholder="PASTE_YOUR_API_KEY_HERE"></div><div class="form-group"><label>AI API Key Placeholder</label><input id="aiKeyInput" class="field" placeholder="PASTE_YOUR_AI_API_KEY_HERE"></div><div class="form-group"><label>Farm Location</label><select id="settingsFarm" class="field"><option>Dubai Desert Farm</option><option>Al Ain Agricultural Plot</option><option>Abu Dhabi Hydroponics</option><option>Sharjah Greenhouse Hub</option></select></div><div class="form-group"><label>Sensor Refresh Interval</label><select id="refreshInterval" class="field"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></div></div><div class="actions" style="margin-top:16px"><button id="demoModeToggle" class="toggle on" onclick="toggleSetting('demoMode')">ON</button><span style="align-self:center;color:var(--ink-soft)">Demo Mode</span><button id="aiModeToggle" class="toggle on" onclick="toggleSetting('aiIrrigationMode')">ON</button><span style="align-self:center;color:var(--ink-soft)">AI Irrigation</span></div></div>
+        <div class="card"><h2 class="card-title" style="margin-bottom:14px">Notifications and Data</h2><div class="actions"><button id="alertToggle" class="toggle on" onclick="toggleSetting('alertsEnabled')">ON</button><span style="align-self:center;color:var(--ink-soft)">Alert Notifications</span></div><div class="result-card" style="margin-top:14px"><strong>API placeholders in code</strong><p class="page-sub" style="margin-top:6px">const WEATHER_API_KEY = "PASTE_YOUR_API_KEY_HERE";<br>const AI_API_KEY = "PASTE_YOUR_AI_API_KEY_HERE";</p></div><div class="actions" style="margin-top:14px"><button class="btn red" onclick="resetDemoData()">Reset Demo Data</button><button class="btn" onclick="exportDemoSummary()">Export Demo Summary</button></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* SmartCrop AI single-file prototype.
+   Replace these constants or use Settings to store keys in localStorage. */
+const WEATHER_API_KEY = "PASTE_YOUR_API_KEY_HERE";
+const AI_API_KEY = "PASTE_YOUR_AI_API_KEY_HERE";
+
+const farms = {
+  "Dubai Desert Farm": { city: "Dubai", lat: 25.2048, lon: 55.2708, crops: ["Dates","Tomatoes","Cucumbers","Herbs"] },
+  "Al Ain Agricultural Plot": { city: "Al Ain", lat: 24.1302, lon: 55.8023, crops: ["Dates","Bell peppers","Tomatoes","Herbs"] },
+  "Abu Dhabi Hydroponics": { city: "Abu Dhabi", lat: 24.4539, lon: 54.3773, crops: ["Lettuce","Cucumbers","Herbs","Tomatoes"] },
+  "Sharjah Greenhouse Hub": { city: "Sharjah", lat: 25.3463, lon: 55.4209, crops: ["Bell peppers","Cucumbers","Lettuce","Herbs"] }
+};
+const cropProfiles = {
+  Dates: { water: 720, heat: 94, salinity: 72, yield: 8.5 },
+  Tomatoes: { water: 520, heat: 63, salinity: 48, yield: 4.2 },
+  Cucumbers: { water: 610, heat: 55, salinity: 42, yield: 3.1 },
+  Lettuce: { water: 390, heat: 34, salinity: 30, yield: 2.4 },
+  Herbs: { water: 250, heat: 58, salinity: 38, yield: 1.8 },
+  "Bell peppers": { water: 460, heat: 61, salinity: 45, yield: 2.8 }
+};
+const demoWeather = {
+  source: "Demo weather data active",
+  temp: 42, humidity: 24, wind: 23, uv: 9.1, condition: "Extreme heat", city: "Dubai",
+  forecast: [
+    { day: "Today", temp: 42, humidity: 24, wind: 23, condition: "Hot" },
+    { day: "Fri", temp: 44, humidity: 22, wind: 19, condition: "Heatwave" },
+    { day: "Sat", temp: 41, humidity: 28, wind: 16, condition: "Dry" },
+    { day: "Sun", temp: 39, humidity: 31, wind: 18, condition: "Sunny" },
+    { day: "Mon", temp: 40, humidity: 26, wind: 25, condition: "Windy" }
+  ]
+};
+let state = loadState();
+let charts = {};
+let currentWeather = demoWeather;
+let typingCounter = 0;
+
+function defaultState(){
+  return {
+    selectedFarm: "Dubai Desert Farm",
+    settings: { weatherKey: "", aiKey: "", demoMode: true, sensorRefresh: 60, aiIrrigationMode: true, alertsEnabled: true },
+    metrics: { waterSaved: 38, cropHealth: 86, diseaseRisk: 23, yieldForecast: 91 },
+    sensors: { soil: 68, temp: 39, humidity: 31, salinity: 3.1, flow: 92, nutrient: 76 },
+    zones: [
+      { id:"A", name:"Zone A - Dates", crop:"Dates", on:true, moisture:64, liters:720, start:"05:00", duration:42 },
+      { id:"B", name:"Zone B - Tomatoes", crop:"Tomatoes", on:true, moisture:58, liters:520, start:"20:30", duration:34 },
+      { id:"C", name:"Zone C - Cucumbers", crop:"Cucumbers", on:true, moisture:62, liters:610, start:"21:15", duration:38 },
+      { id:"D", name:"Zone D - Lettuce", crop:"Lettuce", on:false, moisture:74, liters:390, start:"06:20", duration:20 },
+      { id:"E", name:"Zone E - Herbs", crop:"Herbs", on:false, moisture:69, liters:250, start:"06:50", duration:18 },
+      { id:"F", name:"Zone F - Bell peppers", crop:"Bell peppers", on:false, moisture:61, liters:460, start:"19:45", duration:29 }
+    ],
+    recommendation: null,
+    scans: [],
+    chat: [],
+    alertsRead: false
+  };
+}
+function loadState(){ try { return { ...defaultState(), ...(JSON.parse(localStorage.getItem("smartcrop_ai_state") || "{}")) }; } catch { return defaultState(); } }
+function saveState(){ localStorage.setItem("smartcrop_ai_state", JSON.stringify(state)); }
+function $(id){ return document.getElementById(id); }
+function showToast(msg,type="success"){ const t=document.createElement("div"); t.className=`toast ${type}`; const icon={success:"✓",warning:"!",danger:"⚠",info:"i"}[type]||"✓"; t.innerHTML=`<strong>${icon}</strong><span>${msg}</span>`; $("toastContainer").appendChild(t); setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),260)},3600); }
+
+/* Navigation and app rendering */
+function navigate(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  $("view-"+view)?.classList.add("active"); $("nav-"+view)?.classList.add("active"); $("sidebar").classList.remove("open");
+  if(view==="dashboard") initDashboardCharts();
+  if(view==="alerts") initRiskChart();
+  if(view==="irrigation") initIrrigationChart();
+  if(view==="yield") initYieldCharts();
+  if(view==="weather") initWeatherCharts();
+  renderAll();
+}
+function toggleSidebar(){ $("sidebar").classList.toggle("open"); }
+function selectFarm(farm){ state.selectedFarm=farm; $("settingsFarm").value=farm; saveState(); refreshWeather(); renderAll(); showToast(`${farm} loaded`, "success"); }
+
+function renderAll(){
+  $("farmSelect").value = state.selectedFarm; $("settingsFarm").value = state.selectedFarm;
+  $("modeBadge").textContent = state.settings.demoMode ? "Demo Mode Active" : "Live Weather Mode";
+  $("weatherSource").textContent = currentWeather.source || "Live weather";
+  renderMetrics(); renderWeather(); renderSensors(); renderAlerts(); renderCrops(); renderIrrigation(); renderDiseaseHistory(); renderPredictions(); renderGuide(); renderSettings(); updateCharts();
+}
+function metricCard(icon,tone,label,value,note){ return `<div class="card metric"><div class="metric-icon ${tone}">${icon}</div><div><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note}</div></div></div>`; }
+function renderMetrics(){
+  $("metricGrid").innerHTML = [
+    metricCard("≋","teal","Water Saved",`${state.metrics.waterSaved}%`,"after applied AI recommendations"),
+    metricCard("✓","green","Crop Health",`${state.metrics.cropHealth}/100`,"weighted by IoT sensors and weather"),
+    metricCard("!","red","Disease Risk",`${state.metrics.diseaseRisk}%`,"active risk score across zones"),
+    metricCard("↑","ochre","Yield Forecast",`${state.metrics.yieldForecast}%`,"confidence in expected harvest")
+  ].join("");
+  $("aiConfidence").textContent = `${Math.max(82, Math.min(97, state.metrics.yieldForecast))}% confidence`;
+}
+function renderWeather(){
+  const w=currentWeather;
+  const cards=[
+    ["Temperature",`${Math.round(w.temp)}°C`, w.temp>40?"Extreme heat alert":"Within monitored UAE range","red"],
+    ["Humidity",`${Math.round(w.humidity)}%`, w.humidity<30?"Low humidity: water stress risk":"Humidity stable","teal"],
+    ["Wind Speed",`${Math.round(w.wind)} km/h`, w.wind>22?"High evaporation risk":"Wind manageable","ochre"],
+    ["UV / Heat",`${w.uv ? w.uv.toFixed(1) : estimateUv(w.temp)}`, w.temp>40?"Shade and pre-irrigation advised":"Monitor canopy temperature","green"]
+  ];
+  $("weatherMini").innerHTML = cards.map(c=>metricCard("☼",c[3],c[0],c[1],c[2])).join("");
+  $("weatherCards").innerHTML = cards.map(c=>metricCard("☼",c[3],c[0],c[1],c[2])).join("");
+  $("forecastGrid").innerHTML = w.forecast.map(d=>`<div class="forecast-day"><div class="metric-label">${d.day}</div><strong>${Math.round(d.temp)}°C</strong><span class="${d.temp>40?'status-pill pill-risk':'status-pill pill-good'}">${d.condition}</span><div class="metric-note">${d.humidity}% humidity · ${d.wind} km/h wind</div></div>`).join("");
+  $("forecastLabel").textContent = w.source?.includes("Live") ? "OpenWeatherMap forecast" : "Demo forecast";
+}
+function renderSensors(){
+  const s=state.sensors;
+  const items=[["Soil Moisture",`${s.soil}%`,"green"],["Canopy Temp",`${s.temp}°C`,"red"],["Humidity",`${s.humidity}%`,"teal"],["EC Salinity",`${s.salinity} dS/m`,"ochre"],["Water Flow",`${s.flow}%`,"blue"],["Nutrients",`${s.nutrient}%`,"green"]];
+  $("sensorGrid").innerHTML=items.map(i=>`<div><div class="metric-label">${i[0]}</div><div class="metric-value" style="font-size:20px">${i[1]}</div><div class="progress"><div class="bar ${i[2]}" style="width:${parseFloat(i[1])>100?80:parseFloat(i[1])*1.1}%"></div></div></div>`).join("");
+}
+function buildAlerts(){
+  const w=currentWeather, alerts=[];
+  if(w.temp>40) alerts.push(["red","Heatwave warning",`${Math.round(w.temp)}°C detected. Increase night irrigation and protect sensitive crops.`]);
+  if(w.humidity<30) alerts.push(["","Low humidity water stress","Humidity below 30%. Tomatoes, cucumbers, and lettuce need extra monitoring."]);
+  if(w.wind>22) alerts.push(["","Evaporation loss risk","High wind may reduce irrigation efficiency. Prefer drip cycles after sunset."]);
+  if(state.sensors.salinity>3) alerts.push(["red","Soil salinity rising",`EC ${state.sensors.salinity} dS/m. Schedule leaching cycle for salt-sensitive zones.`]);
+  if(state.metrics.diseaseRisk>28) alerts.push(["red","Disease risk active","AI detected elevated disease risk. Run image scan for crop leaves."]);
+  alerts.push(["green","AI irrigation mode ready","Autonomous schedule can reduce water waste while protecting yield."]);
+  return alerts;
+}
+function renderAlerts(){
+  const alerts=buildAlerts();
+  $("alertBtnCount").textContent = state.alertsRead ? 0 : Math.min(5, alerts.length);
+  const html=alerts.map(a=>`<div class="alert-item"><div class="alert-mark ${a[0]}"></div><div><div class="alert-title">${a[1]}</div><div class="alert-meta">${a[2]}</div></div></div>`).join("");
+  $("dashboardAlerts").innerHTML=html; $("alertsList").innerHTML=html;
+}
+function renderCrops(){
+  const farm=farms[state.selectedFarm];
+  $("cropCards").innerHTML = farm.crops.concat(["Bell peppers","Lettuce"]).slice(0,6).map((crop,i)=>{
+    const profile=cropProfiles[crop]; const health=Math.max(55, Math.round(profile.heat - Math.max(0,currentWeather.temp-38)*2 + state.sensors.soil/4 - i*2));
+    const readiness=Math.min(96, Math.round(52 + profile.yield*4 + i*5));
+    const risk=Math.max(8, Math.round((currentWeather.temp-32)*1.8 + (35-currentWeather.humidity)*.5 + i*3));
+    return `<div class="card"><div class="card-head"><h2 class="card-title">${crop}</h2><span class="${health>75?'status-pill pill-good':health>62?'status-pill pill-warn':'status-pill pill-risk'}">${health}/100</span></div><p class="page-sub">Zone ${String.fromCharCode(65+i)} · ${state.selectedFarm}</p><div style="margin-top:14px" class="grid"><div><div class="slider-top"><span>Harvest readiness</span><b>${readiness}%</b></div><div class="progress"><div class="bar green" style="width:${readiness}%"></div></div></div><div><div class="slider-top"><span>Disease risk</span><b>${risk}%</b></div><div class="progress"><div class="bar ${risk>35?'red':'ochre'}" style="width:${risk}%"></div></div></div><button class="btn" onclick="navigate('disease')">Scan Crop</button></div></div>`;
+  }).join("");
+}
+
+/* Weather API and prediction logic */
+async function refreshWeather(){
+  const key=(state.settings.weatherKey || WEATHER_API_KEY).trim();
+  if(state.settings.demoMode || !key || key==="PASTE_YOUR_API_KEY_HERE"){ currentWeather={...demoWeather, city:farms[state.selectedFarm].city}; runPredictions(); renderAll(); showToast("Demo weather data active. Paste an API key in Settings for live weather.", "info"); return; }
+  const farm=farms[state.selectedFarm]; showToast("Fetching live OpenWeatherMap data...", "info");
+  try{
+    const [curRes, forecastRes]=await Promise.all([
+      fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${farm.lat}&lon=${farm.lon}&units=metric&appid=${key}`),
+      fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${farm.lat}&lon=${farm.lon}&units=metric&appid=${key}`)
+    ]);
+    if(!curRes.ok || !forecastRes.ok) throw new Error("Weather API request failed");
+    const cur=await curRes.json(), fc=await forecastRes.json();
+    const byDay={};
+    fc.list.forEach(item=>{ const d=new Date(item.dt*1000); const label=d.toLocaleDateString("en-AE",{weekday:"short"}); if(!byDay[label]) byDay[label]=[]; byDay[label].push(item); });
+    const forecast=Object.entries(byDay).slice(0,5).map(([day,items])=>({ day, temp:avg(items.map(i=>i.main.temp_max)), humidity:avg(items.map(i=>i.main.humidity)), wind:avg(items.map(i=>i.wind.speed*3.6)), condition:items[0].weather[0].main }));
+    currentWeather={ source:"Live OpenWeatherMap", city:farm.city, temp:cur.main.temp, humidity:cur.main.humidity, wind:cur.wind.speed*3.6, uv:estimateUv(cur.main.temp), condition:cur.weather?.[0]?.description || "Live weather", forecast };
+    runPredictions(); renderAll(); showToast("Live UAE weather updated", "success");
+  }catch(err){ currentWeather={...demoWeather, city:farm.city}; runPredictions(); renderAll(); showToast("Weather API unavailable. Demo weather fallback is active.", "warning"); }
+}
+function avg(arr){ return Math.round(arr.reduce((a,b)=>a+b,0)/Math.max(1,arr.length)); }
+function estimateUv(temp){ return Math.min(11, Math.max(4, (temp-24)*.45)); }
+function runPredictions(){
+  const w=currentWeather, s=state.sensors;
+  const heatStress=Math.min(98, Math.max(10, (w.temp-30)*4 + (30-w.humidity)*.6 + w.wind*.5));
+  const diseaseRisk=Math.min(91, Math.max(8, 18 + (w.humidity>55?18:0) + (s.soil>78?14:0) + (w.temp>40?12:0) + state.scans.filter(x=>x.severity!=="Low").length*4));
+  const cropHealth=Math.max(48, Math.round(96 - heatStress*.28 - diseaseRisk*.18 - Math.max(0,s.salinity-2.5)*6 + (s.soil>58&&s.soil<76?7:0)));
+  const waterSaving=Math.min(58, Math.max(20, 32 + (state.recommendation?.saving || 0)));
+  const yieldForecast=Math.max(58, Math.round(cropHealth*.62 + (100-diseaseRisk)*.22 + (100-heatStress)*.16));
+  state.metrics={ waterSaved:Math.round(waterSaving), cropHealth, diseaseRisk:Math.round(diseaseRisk), yieldForecast };
+  saveState();
+}
+function irrigationRecommendation(){
+  const w=currentWeather, target=+$("moistureTarget")?.value || 70, buffer=+$("heatBuffer")?.value || 18;
+  let extra=0, reasons=[];
+  if(w.temp>40){ extra+=buffer; reasons.push("extreme UAE heat above 40°C"); }
+  if(w.humidity<30){ extra+=8; reasons.push("low humidity water stress"); }
+  if(w.wind>22){ extra+=5; reasons.push("high wind evaporation loss"); }
+  if(w.forecast.some(d=>d.temp>42)){ extra+=7; reasons.push("forecast heatwave requires pre-irrigation"); }
+  const before=state.zones.reduce((a,z)=>a+z.liters,0);
+  const zones=state.zones.map(z=>{ const deficit=Math.max(0,target-z.moisture); const cropFactor=z.crop==="Dates"?0.65:z.crop==="Lettuce"?1.25:1; const change=Math.round((deficit*3 + extra*cropFactor) * (z.on?1:.45)); return {...z, recommendedLiters:Math.round(z.liters+change), recommendedDuration:Math.round(z.duration+change/18), reason:change>20?"Increase":"Maintain"}; });
+  const after=zones.reduce((a,z)=>a+z.recommendedLiters,0);
+  const saving=Math.max(6, Math.round((1 - after/(before+extra*70))*100));
+  return { zones, before, after, saving, reasons:reasons.length?reasons:["stable UAE conditions with normal moisture targets"] };
+}
+function runAiInsights(){ runPredictions(); const rec=irrigationRecommendation(); state.recommendation=rec; saveState(); $("aiInsightText").textContent=`AI predicts crop health at ${state.metrics.cropHealth}/100, disease risk at ${state.metrics.diseaseRisk}%, and harvest confidence at ${state.metrics.yieldForecast}%. The strongest current driver is ${rec.reasons[0]}.`; $("dashRecommendation").textContent=`Increase selected zones at night. Before: ${rec.before} L/day. AI plan: ${rec.after} L/day with ${rec.saving}% smarter water allocation. Confidence: ${Math.max(84,state.metrics.yieldForecast)}%.`; renderIrrigation(); showToast("AI insight generated from weather, sensors, and crop profiles", "success"); }
+function applyRecommendation(){
+  if(!state.recommendation) state.recommendation=irrigationRecommendation();
+  state.zones=state.recommendation.zones.map(z=>({...z, liters:z.recommendedLiters, duration:z.recommendedDuration, on:true}));
+  state.metrics.waterSaved=Math.min(62,state.metrics.waterSaved+state.recommendation.saving);
+  state.sensors.soil=Math.min(82,state.sensors.soil+4);
+  saveState(); renderAll(); showToast("AI irrigation recommendation applied to dashboard and schedule", "success");
+}
+
+/* Irrigation */
+function renderIrrigation(){
+  const total=state.zones.reduce((a,z)=>a+z.liters,0), active=state.zones.filter(z=>z.on).length;
+  $("irrigationMetrics").innerHTML=[
+    metricCard("≋","teal","Daily Water",`${total} L`,"current active schedule"),
+    metricCard("✓","green","Water Saved",`${state.metrics.waterSaved}%`,"against baseline flood cycles"),
+    metricCard("☼","red","Heat Stress",`${Math.round(Math.max(0,(currentWeather.temp-30)*4))}%`,"weather-driven risk"),
+    metricCard("◎","ochre","AI Mode",state.settings.aiIrrigationMode?"ON":"OFF","automatic recommendation engine")
+  ].join("");
+  $("activeZoneCount").textContent=`${active}/6 active`;
+  $("zoneList").innerHTML=state.zones.map(z=>`<div class="zone-row"><div><div class="zone-name">${z.name}</div><div class="zone-meta">${z.crop} · moisture ${z.moisture}% · ${z.liters} L/day · ${z.start}</div></div><button class="zone-toggle ${z.on?'on':''}" onclick="toggleZone('${z.id}')">${z.on?'ON':'OFF'}</button></div>`).join("");
+  $("scheduleTable").innerHTML=`<tr><th>Zone</th><th>Crop</th><th>Start</th><th>Duration</th><th>Water</th><th>Status</th></tr>`+state.zones.map(z=>`<tr><td>${z.id}</td><td>${z.crop}</td><td>${z.start}</td><td>${z.duration} min</td><td>${z.liters} L</td><td>${z.on?'Active':'Paused'}</td></tr>`).join("");
+  if(state.recommendation) $("irrigationRecommendation").innerHTML=`<strong>Before / After:</strong> ${state.recommendation.before} L/day → ${state.recommendation.after} L/day<br><strong>Why:</strong> ${state.recommendation.reasons.join(", ")}<br><strong>Estimated smarter allocation:</strong> ${state.recommendation.saving}%`;
+}
+function toggleZone(id){ const z=state.zones.find(x=>x.id===id); z.on=!z.on; saveState(); renderIrrigation(); showToast(`${z.name} ${z.on?'activated':'paused'}`, z.on?"success":"warning"); }
+function manualOverride(){ state.zones.forEach(z=>z.on=true); saveState(); renderAll(); showToast("Manual override activated: all zones set to ON for operator control", "warning"); }
+function optimizeIrrigation(){ const btn=event?.target; if(btn){btn.disabled=true;btn.textContent="Optimizing..."}; setTimeout(()=>{ state.recommendation=irrigationRecommendation(); saveState(); renderAll(); updateCharts(); if(btn){btn.disabled=false;btn.textContent="AI Optimize"} showToast("AI schedule optimized for UAE weather and crop stress", "success"); },900); }
+function updateSliderLabels(){ $("moistLabel").textContent=$("moistureTarget").value+"%"; $("bufLabel").textContent=$("heatBuffer").value+"%"; $("nightLabel").textContent=$("nightPref").value+"%"; }
+function saveParameters(){ state.recommendation=irrigationRecommendation(); saveState(); renderIrrigation(); showToast("AI parameters saved and recommendation recalculated", "success"); }
+
+/* Disease detection demo */
+function handleImageUpload(e){ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=()=>{ $("imagePreview").src=reader.result; $("imagePreview").style.display="block"; $("uploadText").style.display="none"; $("scanStatus").textContent="Image ready"; showToast("Plant image loaded", "success"); }; reader.readAsDataURL(file); }
+function startDiseaseScan(){ if(!$("imagePreview").src){ showToast("Upload a plant image first or use sample result", "warning"); return; } $("scanLoader").style.display="block"; $("diseaseResult").innerHTML=""; $("scanStatus").textContent="Scanning"; setTimeout(()=>completeDiseaseScan(),1500); }
+function loadSampleDisease(){ $("scanLoader").style.display="block"; $("scanStatus").textContent="Scanning sample"; setTimeout(()=>completeDiseaseScan(true),900); }
+function completeDiseaseScan(sample=false){
+  const results=[
+    {name:"Heat Stress",prob:87,severity:"High",impact:"12-18%",advice:"Move irrigation to night cycles, deploy shade netting for tomatoes and cucumbers, mist greenhouse paths, and avoid midday foliar sprays."},
+    {name:"Leaf Spot",prob:74,severity:"Medium",impact:"8-12%",advice:"Remove affected leaves, improve airflow, avoid overhead watering, and apply approved copper-based treatment if symptoms spread."},
+    {name:"Powdery Mildew",prob:69,severity:"Medium",impact:"6-10%",advice:"Reduce humidity pockets, prune dense canopy, isolate infected trays, and apply sulfur or biofungicide according to label."},
+    {name:"Healthy Crop",prob:94,severity:"Low",impact:"0-2%",advice:"No disease detected. Continue monitoring, maintain drip irrigation, and keep salinity below crop threshold."}
+  ];
+  const idx=sample?1:Math.floor(Math.random()*results.length), r=results[idx];
+  $("scanLoader").style.display="none"; $("scanStatus").textContent=`${r.prob}% probability`;
+  $("diseaseResult").innerHTML=`<div class="result-card"><div class="metric-label">Detected Condition</div><h2 class="page-title" style="font-size:28px">${r.name}</h2><div class="risk-score">${r.prob}%</div><p class="page-sub">Severity: <strong>${r.severity}</strong> · Estimated yield impact: <strong>${r.impact}</strong></p><div class="recommendation" style="background:var(--sand);border-color:var(--border);color:var(--ink)"><strong>Treatment Advice</strong><p class="page-sub">${r.advice}</p></div><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="generateTreatmentPlan('${r.name}')">Generate Treatment Plan</button><button class="btn" onclick="showToast('Treatment alert sent to farm team','success')">Alert Farm Team</button></div></div>`;
+  state.scans.unshift({ ...r, farm:state.selectedFarm, time:new Date().toLocaleString("en-AE") }); state.scans=state.scans.slice(0,8); runPredictions(); saveState(); renderDiseaseHistory(); showToast(`AI disease scan complete: ${r.name}`, r.severity==="High"?"danger":"success");
+}
+function generateTreatmentPlan(name){ const plan=`Treatment plan for ${name}: isolate affected zone, adjust irrigation away from midday, inspect neighboring rows, record before/after images, and re-scan in 48 hours. SmartCrop AI has added this action to the daily farm checklist.`; showToast("Treatment plan generated", "success"); $("diseaseResult").querySelector(".result-card").insertAdjacentHTML("beforeend",`<div class="result-card" style="margin-top:12px;background:var(--green-pale)"><strong>Generated Treatment Plan</strong><p class="page-sub">${plan}</p></div>`); }
+function renderDiseaseHistory(){ $("scanHistory").innerHTML=state.scans.length?state.scans.map(s=>`<div class="alert-item"><div class="alert-mark ${s.severity==="High"?"red":s.severity==="Low"?"green":""}"></div><div><div class="alert-title">${s.name} · ${s.prob}%</div><div class="alert-meta">${s.farm} · ${s.time} · Severity ${s.severity}</div></div></div>`).join(""):`<div class="empty">No scans yet. Upload an image to create history.</div>`; }
+function clearDiseaseScan(){ $("plantImage").value=""; $("imagePreview").removeAttribute("src"); $("imagePreview").style.display="none"; $("uploadText").style.display="block"; $("diseaseResult").innerHTML=`<div class="empty">No disease scan yet.</div>`; $("scanStatus").textContent="Awaiting image"; }
+function clearScanHistory(){ state.scans=[]; saveState(); renderDiseaseHistory(); showToast("Disease scan history cleared", "warning"); }
+
+/* AI assistant */
+function answerFor(q){
+  const s=q.toLowerCase(), w=currentWeather;
+  if(s.includes("irrig")) return `For ${state.selectedFarm}, I recommend night irrigation and drip cycles. Current temperature is ${Math.round(w.temp)}°C, humidity is ${Math.round(w.humidity)}%, and wind is ${Math.round(w.wind)} km/h. Run AI Optimize to recalculate each zone; sensitive crops should avoid 11:00-16:00 watering.`;
+  if(s.includes("disease")||s.includes("leaf")||s.includes("mildew")) return "Use the Disease Detection page to upload a crop image. The demo AI returns condition, probability, severity, treatment advice, and yield impact. In real deployment, camera modules can scan leaves daily and flag symptoms early.";
+  if(s.includes("weather")||s.includes("heat")) return `Heatwave preparation: pre-irrigate before sunrise, increase moisture buffer by 10-20%, use shade cloth for lettuce/cucumbers/tomatoes, check EC salinity after heavy irrigation, and pause fertilizer during peak heat. Forecast peak is ${Math.max(...w.forecast.map(d=>d.temp))}°C.`;
+  if(s.includes("hydro")) return "For UAE hydroponics, prioritize water temperature control, EC calibration, shading, dissolved oxygen, and backup pumps. Lettuce and herbs work well in cooled greenhouse channels; cucumbers need strong trellising and humidity control.";
+  if(s.includes("yield")||s.includes("harvest")) return `Yield forecast is ${state.metrics.yieldForecast}% confident. Harvest readiness depends on crop maturity, heat acceleration, water stress, and disease risk. Tomatoes may ripen faster during heatwaves; dates tolerate heat but salinity must be watched.`;
+  if(s.includes("iot")||s.includes("sensor")) return "Install soil moisture probes at root depth in each zone, temperature/humidity sensors under canopy, water flow meters on irrigation lines, EC/salinity sensors near drainage, and camera modules facing representative crop rows. Connect them to a Wi-Fi or LoRaWAN gateway.";
+  if(s.includes("water")||s.includes("save")) return `SmartCrop AI estimates ${state.metrics.waterSaved}% water saving by shifting irrigation to night, reducing overwatering, detecting leaks with flow meters, and matching liters to crop stress rather than fixed schedules.`;
+  if(s.includes("uae")||s.includes("crop")) return "For UAE farms, SmartCrop AI favors dates, herbs, tomatoes, cucumbers, bell peppers, and controlled-environment lettuce. The platform is built around heat, salinity, evaporation, and scarce-water decisions.";
+  return `I analyzed ${state.selectedFarm}. Crop health is ${state.metrics.cropHealth}/100, disease risk is ${state.metrics.diseaseRisk}%, water saving is ${state.metrics.waterSaved}%, and current weather is ${Math.round(w.temp)}°C. Ask me about irrigation, disease, weather risk, UAE farming, IoT setup, hydroponics, or yield.`;
+}
+function renderChat(){ const msgs=$("chatMessages"); if(!state.chat.length){ state.chat=[{role:"ai",text:"Welcome to SmartCrop AI. I am your autonomous farming copilot for UAE heat, irrigation, crop disease, IoT sensors, and water-saving decisions.",time:new Date().toLocaleTimeString("en-AE",{hour:"2-digit",minute:"2-digit"})}]; } msgs.innerHTML=state.chat.map(m=>`<div class="chat-msg ${m.role}"><div class="msg-avatar ${m.role}">${m.role==="ai"?"AI":"UAE"}</div><div><div class="msg-bubble">${escapeHtml(m.text)}</div><div class="msg-time">${m.time}</div></div></div>`).join(""); msgs.scrollTop=msgs.scrollHeight; }
+function sendMessage(){ const input=$("chatInput"), msg=input.value.trim(); if(!msg) return; input.value=""; addChat("user",msg); const id=appendTyping(); setTimeout(()=>{ removeTyping(id); addChat("ai",answerFor(msg)); },850); }
+function sendSuggestion(text){ $("chatInput").value=text; sendMessage(); }
+function addChat(role,text){ state.chat.push({role,text,time:new Date().toLocaleTimeString("en-AE",{hour:"2-digit",minute:"2-digit"})}); state.chat=state.chat.slice(-40); saveState(); renderChat(); }
+function appendTyping(){ const id="typing"+(++typingCounter); $("chatMessages").insertAdjacentHTML("beforeend",`<div class="chat-msg ai" id="${id}"><div class="msg-avatar ai">AI</div><div class="msg-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`); $("chatMessages").scrollTop=$("chatMessages").scrollHeight; return id; }
+function removeTyping(id){ $(id)?.remove(); }
+function clearChat(){ state.chat=[]; saveState(); renderChat(); showToast("AI assistant history cleared", "warning"); }
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c])).replace(/\n/g,"<br>"); }
+
+/* Predictions, guide, settings */
+function renderPredictions(){
+  const w=currentWeather;
+  const preds=[
+    ["Crop health score",`${state.metrics.cropHealth}/100`,`${Math.max(84,state.metrics.cropHealth)}% confidence`,"green"],
+    ["Disease risk score",`${state.metrics.diseaseRisk}%`,`${Math.max(78,100-state.metrics.diseaseRisk)}% confidence`,"red"],
+    ["Yield forecast",`${state.metrics.yieldForecast}%`,`${Math.max(82,state.metrics.yieldForecast)}% confidence`,"ochre"],
+    ["Irrigation need",`${w.temp>40?"High":"Moderate"}`,`${Math.round(78+w.temp/3)}% confidence`,"teal"],
+    ["Heat stress",`${Math.round(Math.max(0,(w.temp-30)*4))}%`,"weather + canopy model","red"],
+    ["Soil salinity risk",`${state.sensors.salinity>3?"Elevated":"Stable"}`,"EC/salinity sensor logic","ochre"],
+    ["Harvest readiness",`${Math.round((state.metrics.yieldForecast+state.metrics.cropHealth)/2)}%`,"crop maturity simulation","green"],
+    ["Water saving estimate",`${state.metrics.waterSaved}%`,"AI irrigation benchmark","teal"]
+  ];
+  $("predictionGrid").innerHTML=preds.map(p=>metricCard("AI",p[3],p[0],p[1],p[2])).join("");
+}
+function renderGuide(){
+  const steps=["Check live weather on Dashboard or Weather Intel","Open AI Insight and review UAE heat/water risk","Run AI Optimize irrigation and compare before/after liters","Upload crop image in Disease Detection and generate treatment plan","Ask AI Assistant a farming question about heatwave, disease, IoT, or water saving","Apply recommendation and show updated water saved + schedule"];
+  $("demoSteps").innerHTML=steps.map((s,i)=>`<div class="guide-step"><div class="step-num">${i+1}</div><div><strong>Step ${i+1}</strong><p class="page-sub">${s}</p></div></div>`).join("");
+  const checks=["Install sensors in each crop zone","Connect sensors to gateway","Register sensor IDs in app","Calibrate soil moisture readings","Test live data","Enable AI irrigation mode"];
+  $("iotChecklist").innerHTML=checks.map(c=>`<label><input type="checkbox"> <span>${c}</span></label>`).join("");
+}
+function renderSettings(){
+  $("weatherKeyInput").value=state.settings.weatherKey; $("aiKeyInput").value=state.settings.aiKey; $("refreshInterval").value=state.settings.sensorRefresh; $("settingsFarm").value=state.selectedFarm;
+  setToggle("demoModeToggle",state.settings.demoMode); setToggle("aiModeToggle",state.settings.aiIrrigationMode); setToggle("alertToggle",state.settings.alertsEnabled);
+}
+function setToggle(id,on){ $(id).classList.toggle("on",on); $(id).textContent=on?"ON":"OFF"; }
+function toggleSetting(key){ state.settings[key]=!state.settings[key]; saveState(); renderSettings(); if(key==="demoMode") refreshWeather(); }
+function saveSettings(){ state.settings.weatherKey=$("weatherKeyInput").value.trim(); state.settings.aiKey=$("aiKeyInput").value.trim(); state.settings.sensorRefresh=+$("refreshInterval").value; state.selectedFarm=$("settingsFarm").value; saveState(); refreshWeather(); showToast("Settings saved successfully", "success"); }
+function resetDemoData(){ if(!confirm("Reset all SmartCrop AI demo data?")) return; localStorage.removeItem("smartcrop_ai_state"); state=defaultState(); currentWeather=demoWeather; renderAll(); showToast("Demo data reset", "warning"); }
+function exportDemoSummary(){ const summary=`SmartCrop AI Demo Summary\nFarm: ${state.selectedFarm}\nWeather: ${Math.round(currentWeather.temp)}C, ${currentWeather.humidity}% humidity, ${Math.round(currentWeather.wind)} km/h wind\nCrop Health: ${state.metrics.cropHealth}/100\nWater Saved: ${state.metrics.waterSaved}%\nDisease Risk: ${state.metrics.diseaseRisk}%`; navigator.clipboard?.writeText(summary); showToast("Demo summary copied to clipboard", "success"); }
+function startDemoFlow(){ navigate("dashboard"); showToast("Demo flow started: Step 1, check live weather", "info"); }
+function addCropDemo(){ showToast("New crop queued: UAE basil trial added to monitoring plan", "success"); }
+function markAlertsRead(){ state.alertsRead=true; saveState(); renderAlerts(); showToast("All alerts marked as read", "success"); }
+function syncSensors(){ state.sensors.soil=Math.max(55,Math.min(82,state.sensors.soil+Math.round(Math.random()*6-3))); state.sensors.temp=Math.round(currentWeather.temp-2+Math.random()*3); state.sensors.humidity=Math.round(currentWeather.humidity+Math.random()*5); state.sensors.flow=Math.max(82,Math.min(99,state.sensors.flow+Math.round(Math.random()*4-2))); runPredictions(); saveState(); renderAll(); showToast("IoT sensors synced with latest demo readings", "success"); }
+
+/* Charts */
+function chartOrFallback(id, config){ const el=$(id); if(!el) return; if(!window.Chart){ el.parentElement.innerHTML='<div class="chart-fallback">Chart.js is unavailable. The app still works; connect internet to render charts.</div>'; return; } if(charts[id]) charts[id].destroy(); charts[id]=new Chart(el,config); }
+function initDashboardCharts(){ chartOrFallback("yieldChart",{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May","Jun"],datasets:[{label:"This season",data:[2.8,3.1,3.4,3.9,4.2,4.6],borderColor:"#3A7D44",backgroundColor:"rgba(58,125,68,.10)",fill:true,tension:.4},{label:"Last season",data:[2.4,2.7,2.9,3.3,3.6,3.9],borderColor:"#B4B2A9",borderDash:[5,5],tension:.4}]},options:chartOpts(false)}); chartOrFallback("waterChart",{type:"bar",data:{labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],datasets:[{label:"Actual",data:state.zones.slice(0,7).map((z,i)=>Math.round(z.liters*(.85+i*.03))),backgroundColor:"#2A7F7F",borderRadius:5},{label:"Target",data:[760,760,760,760,760,760,760],backgroundColor:"rgba(0,0,0,.08)",borderRadius:5}]},options:chartOpts(false)}); }
+function initRiskChart(){ chartOrFallback("riskChart",{type:"line",data:{labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],datasets:[{label:"Disease risk",data:[18,21,24,state.metrics.diseaseRisk,29,26,22],borderColor:"#C0392B",backgroundColor:"rgba(192,57,43,.10)",fill:true,tension:.4}]},options:chartOpts(false)}); }
+function initIrrigationChart(){ chartOrFallback("irrigChart",{type:"line",data:{labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],datasets:[{label:"Liters",data:[4100,3800,3500,state.zones.reduce((a,z)=>a+z.liters,0),3200,2900,3200],borderColor:"#2A7F7F",backgroundColor:"rgba(42,127,127,.1)",fill:true,tension:.4},{label:"Efficiency",data:[70,74,79,84,86,88,90],borderColor:"#3A7D44",tension:.4,yAxisID:"y1"}]},options:{...chartOpts(false),scales:{y:{grid:{color:"rgba(0,0,0,.05)"}},y1:{position:"right",grid:{display:false}}}}}); }
+function initYieldCharts(){ chartOrFallback("yieldForecastChart",{type:"line",data:{labels:["May","Jun","Jul","Aug","Sep","Oct"],datasets:[{label:"Tomatoes",data:[4.2,4.0,3.5,3.2,3.8,4.3],borderColor:"#C0392B",tension:.4},{label:"Dates",data:[6.8,7.4,8.5,8.2,7.8,7.0],borderColor:"#C8933A",tension:.4},{label:"Cucumbers",data:[3.1,2.9,2.2,2.0,2.7,3.0],borderColor:"#3A7D44",tension:.4}]},options:chartOpts(true)}); chartOrFallback("forecastImpactChart",{type:"bar",data:{labels:currentWeather.forecast.map(d=>d.day),datasets:[{label:"Weather impact",data:currentWeather.forecast.map(d=>Math.max(10,100-(d.temp-28)*4-(30-d.humidity))),backgroundColor:currentWeather.forecast.map(d=>d.temp>40?"#C0392B":"#3A7D44"),borderRadius:5}]},options:chartOpts(false)}); }
+function initWeatherCharts(){ const temps=Array.from({length:24},(_,i)=>Math.round(currentWeather.temp-9+Math.sin(i/24*Math.PI)*12)); chartOrFallback("tempChart",{type:"line",data:{labels:Array.from({length:24},(_,i)=>`${i}:00`),datasets:[{label:"Temperature °C",data:temps,borderColor:"#C0392B",backgroundColor:"rgba(192,57,43,.08)",fill:true,tension:.4}]},options:chartOpts(false)}); chartOrFallback("etChart",{type:"bar",data:{labels:currentWeather.forecast.map(d=>d.day),datasets:[{label:"ET0 mm/day",data:currentWeather.forecast.map(d=>Math.round((d.temp*.18+d.wind*.08+(45-d.humidity)*.05)*10)/10),backgroundColor:currentWeather.forecast.map(d=>d.temp>40?"#C0392B":"#C8933A"),borderRadius:5}]},options:chartOpts(false)}); }
+function updateCharts(){ Object.values(charts).forEach(c=>c.update?.()); }
+function chartOpts(legend=true){ return {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:legend,position:"bottom",labels:{boxWidth:10,font:{size:11}}}},scales:{x:{grid:{display:false}},y:{grid:{color:"rgba(0,0,0,.05)"}}}}; }
+
+window.addEventListener("load",()=>{ renderChat(); refreshWeather(); updateSliderLabels(); setTimeout(()=>showToast("SmartCrop AI is live. Demo mode keeps every feature working without API keys.", "success"),600); });
+</script>
+</body>
+</html>
